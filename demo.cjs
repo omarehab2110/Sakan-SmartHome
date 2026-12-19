@@ -1,7 +1,7 @@
 "use strict";
 
 // src/domain/proxy/ProfileSwitchProxy.ts
-var DEMO_PASSWORD = "Sakan42";
+var DEMO_PASSWORD = "test";
 var ProfileSwitchProxy = class {
   constructor(realSwitch) {
     this.realSwitch = realSwitch;

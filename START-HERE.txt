@@ -22,7 +22,7 @@ room inside the floor. Command saves the action so we can undo it."
 
 Show 6. "Can Ali control this lamp? DeviceAccessProxy checks the room.
 Can Ali become Omar? ProfileSwitchProxy checks the demo password first."
-In People choose Ali, then Omar. Try a wrong password, then Sakan42.
+In People choose Ali, then Omar. Try a wrong password, then test.
 A Guest can use the living room table lamp but cannot use the bedside lamp.
 Both Owner and Member profiles use the same classroom password. Only
 Owners can create a household. Reload resets the simulation to Owner.
