@@ -1,5 +1,7 @@
 # Smart Home Automation & Energy Management System
 
+Start with [the presentation guide](START-HERE.txt), [the illustrated matrix and UML](docs/Sakan.pdf) or open Sakan-Demo.html locally. The classroom password for Owner and Member switches is `Sakan42`. Reload restores the simulated Owner session.
+
 A pure TypeScript + React desktop/web application demonstrating **13 integrated Gang of Four (GoF) Design Patterns** across all three categories (**Creational**, **Structural**, and **Behavioral**) using clean, simulated in-memory smart devices.
 
 ## Quick Commands

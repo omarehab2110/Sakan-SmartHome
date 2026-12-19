@@ -1,3 +1,4 @@
+import { DEMO_PASSWORD } from '../domain/proxy/ProfileSwitchProxy';
 import type { IThermostatDevice } from '../domain/composite/IDeviceComponent';
 // Run with node_modules/.bin/tsx src/scenarios/catalogChecks.ts
 import { SmartHomeFacade } from '../domain/SmartHomeFacade';
@@ -8,7 +9,7 @@ function check(value: unknown, message: string): asserts value {
 }
 const hub = SmartHomeFacade.getInstance();
 for (const home of hub.getHouseholds()) {
-  hub.switchHousehold(home.id);
+  if (!hub.switchHousehold(home.id, DEMO_PASSWORD)) throw new Error("Switch failed");
   const owner = hub.getActiveUser();
   for (const role of ['Member', 'Guest'] as const) {
     hub.updateUserRole(owner.id, role);
@@ -21,11 +22,11 @@ for (const home of hub.getHouseholds()) {
     owner.role === 'Member' && successor.role === 'Owner',
     'Ownership transfer failed',
   );
-  hub.switchActiveUser(successor.id);
+  if (!hub.switchActiveUser(successor.id, DEMO_PASSWORD)) throw new Error("Switch failed");
   hub.updateUserRole(successor.id, 'Guest');
   check(successor.role === 'Owner', 'A successor must also be protected');
 }
-hub.switchHousehold('home-1');
+if (!hub.switchHousehold('home-1', DEMO_PASSWORD)) throw new Error("Switch failed");
 const floor = hub.createFloor('Upstairs');
 check(floor, 'Cannot create floor');
 const room = hub.createRoom(floor.getId(), 'Office');

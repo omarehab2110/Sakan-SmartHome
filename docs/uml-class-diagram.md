@@ -53,7 +53,7 @@ classDiagram
     class DeviceAccessProxy {
         -realComponent: IDeviceComponent
         -getActiveUser() UserAccount
-        +canControl() boolean
+        +canControl() AccessDecision
         +turnOn() string
         +turnOff() string
     }
@@ -79,10 +79,24 @@ classDiagram
 
     IDeviceComponent <|.. DeviceGroup
     IDeviceComponent <|.. DeviceAccessProxy
-    IDeviceComponent <|.. ISmartDevice
+    IDeviceComponent <|-- ISmartDevice
     ISmartDevice <|.. BaseDevice
     DeviceGroup o-- IDeviceComponent : children
     DeviceAccessProxy --> IDeviceComponent : protects
+
+    class ProfileSwitch {
+        <<interface>>
+        +switchTo(target, password) boolean
+    }
+    class ProfileSwitchProxy
+    class realSwitch {
+        <<object>>
+    }
+    ProfileSwitch <|.. realSwitch
+    ProfileSwitch <|.. ProfileSwitchProxy
+    ProfileSwitchProxy --> ProfileSwitch : delegates
+    SmartHomeFacade ..> ProfileSwitchProxy : guards profile changes
+    DeviceAccessProxy ..> UserAccount : checks room access
 
     %% ==================== STATE ====================
     class IDeviceState {
@@ -134,13 +148,51 @@ classDiagram
         +updateReading(val: number) string
     }
 
+    class ILightDevice {
+        <<interface>>
+    }
+    ISmartDevice <|-- ILightDevice
     BaseDevice <|-- BrandALightAdapter
-    BaseDevice <|-- BrandBThermostatAdapter
-    BaseDevice <|-- SensorDeviceAdapter
+    ILightDevice <|.. BrandALightAdapter
     BrandALightAdapter --> BrandAVendorLight : adapts
-    BrandBThermostatAdapter --> BrandBVendorThermostat : adapts
     BrandADeviceFactory ..> BrandALightAdapter : creates
+    BaseDevice <|-- BrandBLightAdapter
+    ILightDevice <|.. BrandBLightAdapter
+    BrandBLightAdapter --> BrandBVendorLight : adapts
+    BrandBDeviceFactory ..> BrandBLightAdapter : creates
+    class IThermostatDevice {
+        <<interface>>
+    }
+    ISmartDevice <|-- IThermostatDevice
+    BaseDevice <|-- BrandAThermostatAdapter
+    IThermostatDevice <|.. BrandAThermostatAdapter
+    BrandAThermostatAdapter --> BrandAVendorThermostat : adapts
+    BrandADeviceFactory ..> BrandAThermostatAdapter : creates
+    BaseDevice <|-- BrandBThermostatAdapter
+    IThermostatDevice <|.. BrandBThermostatAdapter
+    BrandBThermostatAdapter --> BrandBVendorThermostat : adapts
     BrandBDeviceFactory ..> BrandBThermostatAdapter : creates
+    class IPlugDevice {
+        <<interface>>
+    }
+    ISmartDevice <|-- IPlugDevice
+    BaseDevice <|-- BrandAPlugAdapter
+    IPlugDevice <|.. BrandAPlugAdapter
+    BrandAPlugAdapter --> BrandAVendorPlug : adapts
+    BrandADeviceFactory ..> BrandAPlugAdapter : creates
+    BaseDevice <|-- BrandBPlugAdapter
+    IPlugDevice <|.. BrandBPlugAdapter
+    BrandBPlugAdapter --> BrandBVendorPlug : adapts
+    BrandBDeviceFactory ..> BrandBPlugAdapter : creates
+    class ISensorDevice {
+        <<interface>>
+    }
+    ISmartDevice <|-- ISensorDevice
+    BaseDevice <|-- SensorDeviceAdapter
+    ISensorDevice <|.. SensorDeviceAdapter
+    SensorDeviceAdapter --> VendorSensorUnit : adapts
+    BrandADeviceFactory ..> SensorDeviceAdapter : creates
+    BrandBDeviceFactory ..> SensorDeviceAdapter : creates
 
     %% ==================== COMMAND ====================
     class ICommand {
@@ -197,6 +249,7 @@ classDiagram
         +triggerScheduledTime(time) number
     }
 
+    AutomationRule --> ICommand : action
     AutomationRuleBuilder ..> AutomationRule : builds
     AutomationEngine o-- AutomationRule
     AutomationEngine --> CommandInvoker : dispatches
@@ -214,7 +267,13 @@ classDiagram
     }
 
     ISubject <|.. EventSubject
-    EventSubject --> IObserver : notifies
+    class engineRouter {
+        <<object>>
+    }
+    IObserver <|.. engineRouter
+    EventSubject --> engineRouter : notifies
+    engineRouter --> AutomationEngine : forwards
+    engineRouter --> AlertMonitor : forwards
     IObserver <|.. AutomationEngine
     IObserver <|.. AlertMonitor
     BaseDevice --> EventSubject : publishes
@@ -285,7 +344,7 @@ classDiagram
 | 2 | **Builder** | Creational | `src/domain/builder/AutomationRuleBuilder.ts` | `AutomationRuleBuilder`, `AutomationRule` |
 | 3 | **Adapter** | Structural | `src/domain/adapters/DeviceAdapters.ts` | `BrandALightAdapter`, `BrandBLightAdapter`, `BrandAThermostatAdapter`, `BrandBThermostatAdapter`, `BrandAPlugAdapter`, `BrandBPlugAdapter`, `SensorDeviceAdapter` + Adaptees in `VendorDevices.ts` |
 | 4 | **Composite** | Structural | `src/domain/composite/DeviceComposite.ts` | `IDeviceComponent`, `DeviceGroup` (Home/Floor/Room/Group), `BaseDevice` |
-| 5 | **Proxy (Protection)** | Structural | `src/domain/proxy/DeviceAccessProxy.ts` | `DeviceAccessProxy`, `IDeviceComponent`, `UserAccount` |
+| 5 | **Proxy (Protection)** | Structural | `src/domain/proxy/DeviceAccessProxy.ts` | `ProfileSwitchProxy`, `ProfileSwitch`, `DeviceAccessProxy`, `IDeviceComponent`, `UserAccount` |
 | 6 | **Facade** | Structural | `src/domain/SmartHomeFacade.ts` | `SmartHomeFacade` |
 | 7 | **Command** | Behavioral | `src/domain/commands/Commands.ts` | `ICommand`, `TurnOnCommand`, `TurnOffCommand`, `SetBrightnessCommand`, `SetTemperatureCommand`, `SceneMacroCommand`, `CommandInvoker` |
 | 8 | **Observer** | Behavioral | `src/domain/observer/Observer.ts` | `ISubject`, `EventSubject`, `IObserver`, `AutomationEngine`, `AlertMonitor` |

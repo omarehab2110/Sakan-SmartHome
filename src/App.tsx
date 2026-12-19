@@ -39,7 +39,7 @@ const pages = [
 ] as const;
 
 function Shell() {
-  const { hub, feedback, notifyFeedback } = useHub();
+  const { hub, requestSwitch, feedback, notifyFeedback } = useHub();
   const { page, menu, open, log, toggle, visit, visited } = usePageJourney(
     pages.length,
   );
@@ -110,7 +110,7 @@ function Shell() {
               <select
                 aria-label="Household"
                 value={home.id}
-                onChange={(e) => hub.switchHousehold(e.target.value)}
+                onChange={(e) => requestSwitch('home', e.target.value)}
               >
                 {hub.getHouseholds().map((h) => (
                   <option key={h.id} value={h.id}>
@@ -137,7 +137,7 @@ function Shell() {
               <select
                 aria-label="Active user"
                 value={user.id}
-                onChange={(e) => hub.switchActiveUser(e.target.value)}
+                onChange={(e) => requestSwitch('user', e.target.value)}
               >
                 {home.users.map((u) => (
                   <option key={u.id} value={u.id}>

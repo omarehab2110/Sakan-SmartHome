@@ -1,3 +1,4 @@
+import { ProfileSwitchProxy } from './proxy/ProfileSwitchProxy';
 import { AC, BRIGHTNESS, PLUG_WATTS, inRange } from './DeviceLimits';
 import { brands, products, type Brand, type Product } from './Catalog';
 // ============================================================================
@@ -217,17 +218,30 @@ export class SmartHomeFacade {
     return this.getCurrentContext().household;
   }
 
-  public switchHousehold(householdId: string): void {
-    if (this.homes.some((h) => h.household.id === householdId)) {
-      this.activeHomeId = householdId;
-      this.recordTrace(
-        `[Facade] Switched active household to "${this.getActiveHousehold().name}".`,
-      );
-      this.notifyUI();
-    }
+  public switchHousehold(householdId: string, password?: string): boolean {
+    const home = this.homes.find(h => h.household.id === householdId);
+    return !!home && this.selectProfile(home, home.activeUserId, password);
+  }
+
+  private selectProfile(home: HouseholdContext, id: string, password?: string): boolean {
+    const target = home.household.users.find(user => user.id === id);
+    if (!target) return false;
+    if (home === this.getCurrentContext() && this.getActiveUser().id === id) return true;
+
+    const change = new ProfileSwitchProxy({
+      switchTo: user => {
+        this.activeHomeId = home.household.id;
+        home.activeUserId = user.id;
+        this.recordTrace(`[Proxy] ${user.name} (${user.role}) in ${home.household.name}.`);
+        this.notifyUI();
+        return true;
+      },
+    });
+    return change.switchTo(target, password);
   }
 
   public createHousehold(name: string, ownerName: string): Household {
+    if (this.getActiveUser().role !== 'Owner') throw new Error('Only owners can create homes.');
     const id = `home-${Date.now()}`;
     const room1 = new DeviceGroup(
       `room-${Date.now()}-1`,
@@ -283,16 +297,8 @@ export class SmartHomeFacade {
     );
   }
 
-  public switchActiveUser(userId: string): void {
-    const ctx = this.getCurrentContext();
-    const user = ctx.household.users.find((u) => u.id === userId);
-    if (user) {
-      ctx.activeUserId = user.id;
-      this.recordTrace(
-        `[Proxy] Active user switched to "${user.name}" (Role: ${user.role}).`,
-      );
-      this.notifyUI();
-    }
+  public switchActiveUser(userId: string, password?: string): boolean {
+    return this.selectProfile(this.getCurrentContext(), userId, password);
   }
 
   public registerUser(

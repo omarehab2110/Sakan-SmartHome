@@ -1,0 +1,90 @@
+================================================================
+ SMART HOME AUTOMATION & ENERGY MANAGEMENT — GoF PATTERNS DEMO  
+================================================================
+
+----------------------------------------------------------------
+[1/13] Facade Pattern (Structural)
+----------------------------------------------------------------
+Active Household: Sakan My Lovely Home
+Initial Total Live Power: 3211W
+
+----------------------------------------------------------------
+[2/13] Abstract Factory Pattern (Creational)
+----------------------------------------------------------------
+Created via BrandBDeviceFactory -> Gaming Console Plug [Xiaomi]
+
+----------------------------------------------------------------
+[3/13] Adapter Pattern (Structural)
+----------------------------------------------------------------
+Adapted Celsius -> Vendor Fahrenheit: Bedroom AC target set to 20°C (adapted to 68°F).
+
+----------------------------------------------------------------
+[4/13] Composite Pattern (Structural)
+----------------------------------------------------------------
+Ground Floor Power BEFORE off: 2203W
+Turned OFF all devices in Floor "Ground Floor".
+Ground Floor Power AFTER off:  0W
+
+----------------------------------------------------------------
+[5/13] Command Pattern (Scenes, History & Undo) (Behavioral)
+----------------------------------------------------------------
+Undo previous floor action -> Undid Turn OFF for "Ground Floor".
+Execute Macro Scene        -> Activated Scene "Movie Night" (6 actions applied).
+Execution History Entries  -> 4 recorded
+
+----------------------------------------------------------------
+[6/13] Protection Proxy Pattern (Structural)
+----------------------------------------------------------------
+Active User: Ali [Guest]
+Guest controls Living Room (Allowed):  Table Lamp turned ON.
+Guest controls Master Bedroom (Blocked): Access Denied: Guest "Ali" cannot control "Bedside Lamp".
+Missing or wrong password -> still Ali (Guest)
+Correct demo password -> Omar (Owner)
+
+----------------------------------------------------------------
+[7/13] State Pattern (Behavioral)
+----------------------------------------------------------------
+Kitchen Lamp is now Offline.
+Attempt control while Offline -> Blocked: Kitchen Lamp is currently Offline.
+Kitchen Lamp is now Online.
+
+----------------------------------------------------------------
+[8/13] Builder Pattern (Creational)
+----------------------------------------------------------------
+Built Rule: "Turn On Kitchen Light at 18:30" -> Trigger: Daily at 18:30
+Clock 18:30: Executed 1 scheduled rule(s).
+
+----------------------------------------------------------------
+[9/13] Observer Pattern (Behavioral)
+----------------------------------------------------------------
+Living Room AC isOn before sensor event: false
+Room Thermometer reported 32°C.
+Living Room AC isOn after sensor event:  true
+
+----------------------------------------------------------------
+[10/13] Chain of Responsibility Pattern (Behavioral)
+----------------------------------------------------------------
+Latest Alert: [HIGH] "Critical Smoke Alert!" handled by CriticalAlertHandler -> Owner Urgent Escalation + Safety Cutoff
+
+----------------------------------------------------------------
+[11/13] Strategy Pattern (Behavioral)
+----------------------------------------------------------------
+Applied Eco. Caps lights at 65%, targets 25°C when it saves power and restores saved plug states.
+  • Comfort | 26.30 kWh/day | $3.95/day | Savings: 0% 
+  • Eco     | 21.05 kWh/day | $3.16/day | Savings: 20% <-- ACTIVE
+  • Away    | 17.11 kWh/day | $2.57/day | Savings: 35% 
+
+================================================================
+
+----------------------------------------------------------------
+[12/13] Singleton Pattern (Creational)
+----------------------------------------------------------------
+Repeated requests returned the same hub.
+
+----------------------------------------------------------------
+[13/13] Prototype Pattern (Creational)
+----------------------------------------------------------------
+Second console Home cinema Daily at 21:00
+ ALL 13 GoF DESIGN PATTERNS VERIFIED SUCCESSFULLY!              
+================================================================
+

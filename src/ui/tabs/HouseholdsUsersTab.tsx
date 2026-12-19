@@ -4,7 +4,7 @@ import type { UserRole } from '../../domain/proxy/DeviceAccessProxy';
 import { useHub } from '../HubContext';
 
 export const HouseholdsUsersTab: React.FC = () => {
-  const { hub, notifyFeedback } = useHub();
+  const { hub, requestSwitch, notifyFeedback } = useHub();
   const households = hub.getHouseholds();
   const activeHome = hub.getActiveHousehold();
   const activeUser = hub.getActiveUser();
@@ -60,10 +60,7 @@ export const HouseholdsUsersTab: React.FC = () => {
             return (
               <button
                 key={h.id}
-                onClick={() => {
-                  hub.switchHousehold(h.id);
-                  notifyFeedback(`Switched to "${h.name}".`);
-                }}
+                onClick={() => requestSwitch('home', h.id)}
                 className={`px-4 py-2 rounded-xl text-xs font-medium flex items-center gap-2 border transition ${
                   isCurrent
                     ? 'bg-blue-600 text-white border-blue-500'
@@ -77,7 +74,7 @@ export const HouseholdsUsersTab: React.FC = () => {
           })}
         </div>
 
-        <form
+        {activeUser.role === 'Owner' && <form
           onSubmit={handleCreateHome}
           className="pt-3 border-t border-slate-200 flex flex-wrap gap-2"
         >
@@ -101,7 +98,7 @@ export const HouseholdsUsersTab: React.FC = () => {
           >
             + Add Household
           </button>
-        </form>
+        </form>}
       </section>
 
       {/* Household Users & Guest Room Permissions (PROTECTION PROXY) */}
@@ -211,12 +208,7 @@ export const HouseholdsUsersTab: React.FC = () => {
                   </select>
 
                   <button
-                    onClick={() => {
-                      hub.switchActiveUser(user.id);
-                      notifyFeedback(
-                        `Now acting as "${user.name}" (${user.role}).`,
-                      );
-                    }}
+                    onClick={() => requestSwitch('user', user.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 ${
                       isSelected
                         ? 'bg-blue-600 text-white'

@@ -1,0 +1,47 @@
+SAKAN   /   Presentation guide
+
+1. Open docs/Sakan.pdf. Page 1 follows the demo. Pages 2–4 show the classes.
+2. Open Sakan-Demo.html in a browser. It runs the actual TypeScript demo
+   bundled as JavaScript. No server or internet needed. Use the arrow keys.
+   Run again starts from a fresh home. The terminal equivalent is node demo.cjs.
+3. For the interactive dashboard, install Node.js 22, open a terminal in this
+   folder, run npm ci once, then npm run dev. Open the local URL it prints.
+   Use npm run demo for the current TypeScript source. The offline files
+   are snapshots of the submission. Edits to src affect the npm commands.
+
+WHAT TO SAY
+
+"Our smart home simulates devices from different brands. One hub lets us
+control a whole floor, respond to a sensor, and restrict guest access."
+
+Show 3. "The app speaks Celsius. The AC speaks Fahrenheit. Our adapter
+converts 20 to 68. The factory chose which adapter to create."
+
+Show 4 and 5. "Composite tells us what gets switched off, including every
+room inside the floor. Command saves the action so we can undo it."
+
+Show 6. "Can Ali control this lamp? DeviceAccessProxy checks the room.
+Can Ali become Omar? ProfileSwitchProxy checks the demo password first."
+In People choose Ali, then Omar. Try a wrong password, then Sakan42.
+A Guest can use the living room table lamp but cannot use the bedside lamp.
+Both Owner and Member profiles use the same classroom password. Only
+Owners can create a household. Reload resets the simulation to Owner.
+There is no backend login. Keep this demo separate from real account data.
+
+Show 9 and 10. "At 32 degrees the rule switches on cooling. Observer gets
+the reading to the listeners. For smoke, the chain finds the right handler."
+The alert monitor and automation engine receive events through one router.
+Step 10 turns off plugs. That changes the estimate in step 11.
+
+IF ASKED
+
+Why two proxies? They protect different operations. Both implement the same
+interface as the object they wrap. Lab 3 uses that structure to cache a
+download. Sakan uses it to allow or refuse a call. Still 13 patterns.
+
+State vs Strategy? Offline changes how a device responds. Eco is an energy
+policy a user chooses. Singleton returns the same hub. Prototype creates a
+separate copy. Builder assembles a rule from a trigger and an action.
+
+Source based on github.com/omarehab2110/Sakan-SmartHome at f3846b1.
+This copy adds the profile check, stronger scenario checks and presentation files.

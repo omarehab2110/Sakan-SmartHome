@@ -1,3 +1,4 @@
+import { DEMO_PASSWORD } from '../domain/proxy/ProfileSwitchProxy';
 import { SmartHomeFacade } from '../domain/SmartHomeFacade';
 import {
   ACTIVE_HOURS,
@@ -94,9 +95,9 @@ check(
   'Counted offline AC',
 );
 check(manual === forecast(), 'Manual settings changed after switching');
-hub.switchHousehold('home-2');
+if (!hub.switchHousehold('home-2', DEMO_PASSWORD)) throw new Error("Switch failed");
 apply('Away');
 apply('Eco');
-hub.switchHousehold('home-1');
+if (!hub.switchHousehold('home-1', DEMO_PASSWORD)) throw new Error("Switch failed");
 check(forecast() === manual, 'Policy history crossed households');
 console.log('Manual settings, offline devices and household isolation passed.');
